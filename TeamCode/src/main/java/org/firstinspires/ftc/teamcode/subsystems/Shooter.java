@@ -241,6 +241,12 @@ public class Shooter {
         feedforward = new SimpleMotorFeedforward(s, v);
     }
 
+    // NEW: apply every flywheel gain while running: PIDF controller (p, i, d, f) and feedforward (s, v)
+    public void setGains(double p, double i, double d, double f, double s, double v) {
+        pidf = new PIDFController(p, i, d, f);
+        feedforward = new SimpleMotorFeedforward(s, v);
+    }
+
     public double getCurrentVelocity() {
         return currentVelocity;
     }

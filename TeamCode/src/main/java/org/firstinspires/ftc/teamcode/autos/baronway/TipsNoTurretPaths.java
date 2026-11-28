@@ -36,17 +36,17 @@ public class TipsNoTurretPaths {
     public TipsNoTurretPaths(Alliance alliance) {
         blue = alliance == Alliance.BLUE;
 
-        start = p(30, 8, 180);
+        start = p(55, 8, 180);
         gardenIntake = p(8.4964, 7, 180);
         toShoot2 = p(47, 120, 90);
-        toShoot2Control1 = p(83.0427, 15.2898, 0);
-        toShoot2Control2 = p(64.382, 116.232, 0);
+        toShoot2Control1 = p(48.24, 14.42, 0);
+        toShoot2Control2 = p(21.7, 110.11, 0);
         flower1Intake = p(47.0147, 130.0272, 90);
         flower1IntakeControl1B1G2B1B2 = p(17.9707, 68.6686, 0);
-        toShoot3 = p(47, 116, 90);
+        toShoot3 = p(47, 120, 90);
         preloadIntake = p(6, 97.5, -90);
-        preloadIntakeControl1 = p(8, 113, 0);
-        preloadIntakeControl2 = p(8.49, 129.4294, 0);
+        preloadIntakeControl1 = p(10.49, 111.6, 0);
+        preloadIntakeControl2 = p(10.06, 121.91, 0);
         toShoot4G1G2G1B2 = p(52.3842, 18.872, 180);
         toShoot4G1G2G1B2Control1 = p(31.9209, 141.5, 0);
         toShoot4G1G2G1B2Control2 = p(14.4415, 18.9527, 0);
@@ -64,9 +64,9 @@ public class TipsNoTurretPaths {
         flower2IntakeControl2G1G2 = p(27, 47, 0);
         flower2IntakeControl1G1B2B1G2B1B2 = p(24.54, 118.15, 0);
         flower2IntakeControl2G1B2B1G2B1B2 = p(50.34, 44.69, 0);
-        toShoot5 = p(40, 19, 110);
-        toShoot5Control1 = p(44, 50, 0);
-        toShoot5Segment2Start = p(44, 19, 110.4011);
+        toShoot5 = p(44, 19, 110);
+        toShoot5Control1 = p(29.13, 48.43, 0);
+        toShoot5Segment2Start = p(44, 19, 127.6565);
         return2ShootB1B2 = p(47.0477, 120.0562, 90);
         return2ShootB1B2Control1 = p(80.2369, 73.9847, 0);
         return2ShootB1B2Control2 = p(53.0607, 118.474, 0);

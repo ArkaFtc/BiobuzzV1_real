@@ -13,6 +13,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -76,6 +77,32 @@ public abstract class AutoNoTurret extends CommandOpMode {
     public static double toShoot5Velo = 1440, toShoot5Hood = 0.54;
     public static double return2ShootB1B2Velo = 1420, return2ShootB1B2Hood = 0.58;
 
+    // Flywheel gains for each shooting spot: P, I, D, F (PIDF controller) and S, V (feedforward).
+    // -1 = not set: P, S, V use Shooter.kP / kS / kV, and I, D, F use defaultI / defaultD / defaultF below.
+    // GoalX / GoalY = where the turret aims from that spot (field inches). -1 = use Shooter's default goal
+    // (the closer of the alliance's two goals, same as before) for that value.
+    // Default I, D, F (Shooter builds its controller with 0, 0, 0, so these start at 0)
+    public static double defaultI = 0, defaultD = 0, defaultF = 0;
+    public static double startP = -1, startI = -1, startD = -1, startF = -1, startS = -1, startV = -1;
+    public static double startGoalX = -1, startGoalY = -1;
+    public static double toShoot2P = -1, toShoot2I = -1, toShoot2D = -1, toShoot2F = -1, toShoot2S = -1, toShoot2V = -1;
+    public static double toShoot2GoalX = -1, toShoot2GoalY = -1;
+    public static double return1ShootB1G2B1B2P = -1, return1ShootB1G2B1B2I = -1, return1ShootB1G2B1B2D = -1, return1ShootB1G2B1B2F = -1, return1ShootB1G2B1B2S = -1, return1ShootB1G2B1B2V = -1;
+    public static double return1ShootB1G2B1B2GoalX = -1, return1ShootB1G2B1B2GoalY = -1;
+    public static double toShoot3P = -1, toShoot3I = -1, toShoot3D = -1, toShoot3F = -1, toShoot3S = -1, toShoot3V = -1;
+    public static double toShoot3GoalX = -1, toShoot3GoalY = -1;
+    public static double toShoot4G1G2G1B2P = -1, toShoot4G1G2G1B2I = -1, toShoot4G1G2G1B2D = -1, toShoot4G1G2G1B2F = -1, toShoot4G1G2G1B2S = -1, toShoot4G1G2G1B2V = -1;
+    public static double toShoot4G1G2G1B2GoalX = -1, toShoot4G1G2G1B2GoalY = -1;
+    public static double return1ShootG1B2P = -1, return1ShootG1B2I = -1, return1ShootG1B2D = -1, return1ShootG1B2F = -1, return1ShootG1B2S = -1, return1ShootG1B2V = -1;
+    public static double return1ShootG1B2GoalX = -1, return1ShootG1B2GoalY = -1;
+    public static double toShoot4B1G2B1B2P = -1, toShoot4B1G2B1B2I = -1, toShoot4B1G2B1B2D = -1, toShoot4B1G2B1B2F = -1, toShoot4B1G2B1B2S = -1, toShoot4B1G2B1B2V = -1;
+    public static double toShoot4B1G2B1B2GoalX = -1, toShoot4B1G2B1B2GoalY = -1;
+    public static double toShoot5P = -1, toShoot5I = -1, toShoot5D = -1, toShoot5F = -1, toShoot5S = -1, toShoot5V = -1;
+    public static double toShoot5GoalX = -1, toShoot5GoalY = -1;
+    public static double return2ShootB1B2P = -1, return2ShootB1B2I = -1, return2ShootB1B2D = -1, return2ShootB1B2F = -1, return2ShootB1B2S = -1, return2ShootB1B2V = -1;
+    public static double return2ShootB1B2GoalX = -1, return2ShootB1B2GoalY = -1;
+
+
     // ---- Hive tip check (Logitech C270 webcam, "Webcam 1"; the SDK has a built-in C270 calibration at 640x480) ----
     // How long the robot stops and looks for the hive's tags at a check spot (moves on sooner if it sees one)
     public static double tipCheckMs = 1000;
@@ -99,6 +126,9 @@ public abstract class AutoNoTurret extends CommandOpMode {
     boolean hive2Good = true;   // result of check 2
     boolean tagSeenNow = false;
     String routeName = "checking...";
+    String gainsInfo = "default";
+    // Goal for the current spot (-1 = Shooter's default goal); set by shotSettings
+    double goalX = -1, goalY = -1;
 
     public AutoNoTurret(Alliance alliance) {
         this.alliance = alliance;
@@ -142,7 +172,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                             robot.pose(paths.start());
                             robot.intake.setIntakePower(idleFrontPower);
                         }),
-                        shotSettings(startVelo, startHood),
+                        shotSettings(1560, 0.44, 0.008, -1, 0.00002, startF, startS, startV, 65, 51), // 0.44, 1580
 
                         // Preloads: shoot all 4 from the start spot
                         shoot(),
@@ -150,7 +180,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                         // Garden (intake stays on the whole auto)
                         intakeOn(),
                         drive(paths.gardenIntake().with(Constants.foresightConfig.maxPathSpeed.at(gardenIntakeSpeed))),
-                        shotSettings(toShoot2Velo, toShoot2Hood),
+                        shotSettings(1440, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 58, toShoot2GoalY),
                         drive(paths.toShoot2()),
                         turnTo(paths.toShoot2Turned()),
 
@@ -162,12 +192,12 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeG1G2G1B2()),
-                                shotSettings(toShoot3Velo, toShoot3Hood),
+                                shotSettings(1440, toShoot2Hood, 0.008, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, toShoot3GoalX, toShoot3GoalY),
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(toShoot4G1G2G1B2Velo, toShoot4G1G2G1B2Hood),
+                                shotSettings(1440, toShoot4G1G2G1B2Hood, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 65, toShoot4G1G2G1B2GoalY),
                                 drive(paths.toShoot4G1G2G1B2()),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -181,7 +211,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                 )),
                                 // G1B2: go back to the top spot to shoot, then flower 2
                                 onlyIf(() -> !hive2Good, sequential(
-                                        shotSettings(return1ShootG1B2Velo, return1ShootG1B2Hood),
+                                        shotSettings(1440, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, return1ShootG1B2GoalX, return1ShootG1B2GoalY),
                                         drive(paths.return1ShootG1B2()),
                                         turnTo(paths.return1ShootG1B2Turned()),
                                         shoot(),
@@ -189,7 +219,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                         flowerDrive(paths.flower2IntakeG1B2())
                                 )),
 
-                                shotSettings(toShoot5Velo, toShoot5Hood),
+                                shotSettings(1440, toShoot5Hood, 0.008, toShoot5I, 0.00002, toShoot5F, toShoot5S, toShoot5V, 65, toShoot5GoalY),
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
@@ -198,23 +228,23 @@ public abstract class AutoNoTurret extends CommandOpMode {
 
                         // ===== BAD 1: drive to the bottom spot and shoot there =====
                         onlyIf(() -> !hive1Good, sequential(
-                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood),
+                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00002, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 65, return1ShootB1G2B1B2GoalY),
                                 drive(paths.return1ShootB1G2B1B2()),
                                 turnTo(paths.return1ShootB1G2B1B2Turned()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeB1G2B1B2()),
-                                shotSettings(toShoot3Velo, toShoot3Hood),
+                                shotSettings(1440, 0.64, 0.008, toShoot3I, 0.00002, toShoot3F, toShoot3S, toShoot3V, 58, toShoot3GoalY),
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(toShoot4B1G2B1B2Velo, toShoot4B1G2B1B2Hood),
+                                shotSettings(1440, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, toShoot4B1G2B1B2GoalX, toShoot4B1G2B1B2GoalY),
                                 drive(paths.toShoot4B1G2B1B2()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower2IntakeB1G2B1B2()),
-                                shotSettings(toShoot5Velo, toShoot5Hood),
+                                shotSettings(1440, toShoot5Hood, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, toShoot5GoalX, toShoot5GoalY),
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -229,7 +259,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                 // B1B2: go to the top spot to shoot, then park
                                 onlyIf(() -> !hive2Good, sequential(
                                         intakeOn(),
-                                        shotSettings(return2ShootB1B2Velo, return2ShootB1B2Hood),
+                                        shotSettings(1440, return2ShootB1B2Hood, 0.008, return2ShootB1B2I, 0.00002, return2ShootB1B2F, return2ShootB1B2S, return2ShootB1B2V, return2ShootB1B2GoalX, return2ShootB1B2GoalY),
                                         drive(paths.return2ShootB1B2()),
                                         turnTo(paths.return2ShootB1B2Turned()),
                                         shoot(),
@@ -241,9 +271,11 @@ public abstract class AutoNoTurret extends CommandOpMode {
                 infinite(() -> {
                     robot.update();
                     // Turret always tracks the closest goal; flywheel velocity/hood are not set here
-                    robot.shooter.aimTurretWithGoalOffsets(robot.pose(), alliance,
-                            leftGoalTurretOffsetDeg, rightGoalTurretOffsetDeg);
-                    telemetry.addData("turret angle (deg)", robot.shooter.getAngleDistance(robot.pose(), alliance)[0]);
+                    // Aims at this spot's goal (goalX / goalY), or Shooter's default goal where they are -1
+                    Pose goal = aimGoal();
+                    aimTurretAt(goal);
+                    telemetry.addData("turret angle (deg)", robot.shooter.getAngleDistance(robot.pose(), goal)[0]);
+                    telemetry.addData("goal", String.format("(%.1f, %.1f)", goal.x(), goal.y()));
                     String aimedSide = robot.shooter.getAimedGoalSide(robot.pose(), alliance);
                     telemetry.addData("aimed goal", aimedSide);
                     telemetry.addData("turret offset (deg)",
@@ -256,6 +288,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                     telemetry.addData("pose", robot.pose());
                     telemetry.addData("shooter target", robot.shooter.getTargetVelo());
                     telemetry.addData("shooter velocity", robot.shooter.getCurrentVelocity());
+                    telemetry.addData("shooter gains", gainsInfo);
                     telemetry.update();
                 })
         );
@@ -318,11 +351,45 @@ public abstract class AutoNoTurret extends CommandOpMode {
     }
 
     // Sets the flywheel target and hood for the next shot; placed right before the drive to that spot
+    // Uses the default gains
     CommandBuilder shotSettings(double velo, double hood) {
+        return shotSettings(velo, hood, -1, -1, -1, -1, -1, -1, -1, -1);
+    }
+
+    // Same, plus flywheel gains for this spot. Any gain below 0 (-1) falls back to its default
+    // (needs Shooter.setGains(p, i, d, f, s, v), see STEPS.md)
+    // gx / gy = goal to aim the turret at from this spot; below 0 (-1) = Shooter's default goal for that value
+    CommandBuilder shotSettings(double velo, double hood, double p, double i, double d, double f, double s, double v,
+                                double gx, double gy) {
         return instant(() -> {
+            goalX = gx;
+            goalY = gy;
+            double useP = p >= 0 ? p : Shooter.kP;
+            double useI = i >= 0 ? i : defaultI;
+            double useD = d >= 0 ? d : defaultD;
+            double useF = f >= 0 ? f : defaultF;
+            double useS = s >= 0 ? s : Shooter.kS;
+            double useV = v >= 0 ? v : Shooter.kV;
+            robot.shooter.setGains(useP, useI, useD, useF, useS, useV);
             robot.shooter.setTargetVelocity(velo);
             robot.shooter.setHood(hood);
+            gainsInfo = "P " + useP + ", I " + useI + ", D " + useD + ", F " + useF + ", S " + useS + ", V " + useV;
         });
+    }
+
+    // Goal the turret aims at: goalX / goalY, or Shooter's default (closest) goal for any value below 0
+    Pose aimGoal() {
+        Pose def = robot.shooter.getClosestGoal(robot.pose(), alliance);
+        return new Pose(goalX >= 0 ? goalX : def.x(), goalY >= 0 ? goalY : def.y());
+    }
+
+    // Same as Shooter.aimTurretWithGoalOffsets, but aims at the given goal (uses only Shooter's public methods)
+    void aimTurretAt(Pose goal) {
+        double angle = robot.shooter.getAngleDistance(robot.pose(), goal)[0];
+        angle += robot.shooter.getAimedGoalSide(robot.pose(), alliance).equals("Left")
+                ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg;
+        robot.shooter.setTurretPos(Range.clip(robot.shooter.convertAngletoPos(angle),
+                Shooter.turretLowerBound, Shooter.turretUpperBound));
     }
 
     CommandBuilder intakeOn() {
