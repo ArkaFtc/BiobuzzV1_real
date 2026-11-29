@@ -112,8 +112,8 @@ public abstract class AutoNoTurret extends CommandOpMode {
     // Tag IDs per basket (same as AprilTagSeenWebcamOpMode)
     static final int[] RED_UPPER_TAGS = {30, 31, 32, 33};    // B
     static final int[] RED_LOWER_TAGS = {34, 35, 36, 37};    // A
-    static final int[] BLUE_UPPER_TAGS = {42, 43, 44, 45};   // Y
-    static final int[] BLUE_LOWER_TAGS = {38, 39, 40, 41};   // X
+    static final int[] BLUE_UPPER_TAGS = {42, 43, 44, 45};   // Y, right side (top spot, check 1)
+    static final int[] BLUE_LOWER_TAGS = {38, 39, 40, 41};   // X, left side (bottom spot, check 2)
 
     final Alliance alliance;
     TipsNoTurretPaths paths;
