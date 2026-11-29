@@ -75,7 +75,6 @@ public abstract class AutoNoTurret extends CommandOpMode {
     public static double return1ShootG1B2Velo = 1420, return1ShootG1B2Hood = 0.58;
     public static double toShoot4B1G2B1B2Velo = 1410, toShoot4B1G2B1B2Hood = 0.64;
     public static double toShoot5Velo = 1440, toShoot5Hood = 0.54;
-    public static double return2ShootB1B2Velo = 1420, return2ShootB1B2Hood = 0.58;
 
     // Flywheel gains for each shooting spot: P, I, D, F (PIDF controller) and S, V (feedforward).
     // -1 = not set: P, S, V use Shooter.kP / kS / kV, and I, D, F use defaultI / defaultD / defaultF below.
@@ -99,8 +98,6 @@ public abstract class AutoNoTurret extends CommandOpMode {
     public static double toShoot4B1G2B1B2GoalX = -1, toShoot4B1G2B1B2GoalY = -1;
     public static double toShoot5P = -1, toShoot5I = -1, toShoot5D = -1, toShoot5F = -1, toShoot5S = -1, toShoot5V = -1;
     public static double toShoot5GoalX = -1, toShoot5GoalY = -1;
-    public static double return2ShootB1B2P = -1, return2ShootB1B2I = -1, return2ShootB1B2D = -1, return2ShootB1B2F = -1, return2ShootB1B2S = -1, return2ShootB1B2V = -1;
-    public static double return2ShootB1B2GoalX = -1, return2ShootB1B2GoalY = -1;
 
 
     // ---- Hive tip check (Logitech C270 webcam, "Webcam 1"; the SDK has a built-in C270 calibration at 640x480) ----

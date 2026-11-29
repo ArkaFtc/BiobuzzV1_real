@@ -30,7 +30,6 @@ public class TipsNoTurretPaths {
     private final Pose flower2IntakeControl1G1G2, flower2IntakeControl2G1G2;
     private final Pose flower2IntakeControl1G1B2B1G2B1B2, flower2IntakeControl2G1B2B1G2B1B2;
     private final Pose toShoot5, toShoot5Control1, toShoot5Segment2Start;
-    private final Pose return2ShootB1B2, return2ShootB1B2Control1, return2ShootB1B2Control2;
     private final Pose park, parkControl1;
 
     public TipsNoTurretPaths(Alliance alliance) {
@@ -67,9 +66,6 @@ public class TipsNoTurretPaths {
         toShoot5 = p(44, 16, 120);
         toShoot5Control1 = p(29.13, 48.43, 0);
         toShoot5Segment2Start = p(44, 19, 127.6565);
-        return2ShootB1B2 = p(47.0477, 120.0562, 90);
-        return2ShootB1B2Control1 = p(80.2369, 73.9847, 0);
-        return2ShootB1B2Control2 = p(53.0607, 118.474, 0);
         park = p(12, 90, -90);
         parkControl1 = p(10, 42, 0);
     }
@@ -183,21 +179,8 @@ public class TipsNoTurretPaths {
                 .until(1, Interpolator.linear(toShoot5Segment2Start, toShoot5)));
     }
 
-    // ---- B1B2 only ----
-    public Path return2ShootB1B2() {
-        return Paths.curve(toShoot5, return2ShootB1B2Control1, return2ShootB1B2Control2, return2ShootB1B2).tangent();
-    }
-
-    public Pose return2ShootB1B2Turned() {
-        return return2ShootB1B2;
-    }
-
     // ---- park ----
     public Path parkG1G2G1B2B1G2() {
         return Paths.curve(toShoot5, parkControl1, park).reverseTangent();
-    }
-
-    public Path parkB1B2() {
-        return Paths.curve(return2ShootB1B2, parkControl1, park).reverseTangent();
     }
 }
