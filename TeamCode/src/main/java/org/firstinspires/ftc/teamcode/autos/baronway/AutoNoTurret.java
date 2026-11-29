@@ -63,6 +63,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
     public static double preloadEndSpeed = 20;
 
     // Turret angle offset (deg) added when aiming at the left / right goal (auto only)
+    // Named by RED's goals (left = upper goal, right = lower goal); on blue they follow the mirrored goal
     public static double leftGoalTurretOffsetDeg = 6;
     public static double rightGoalTurretOffsetDeg = -4;
 
@@ -82,6 +83,8 @@ public abstract class AutoNoTurret extends CommandOpMode {
     // (the closer of the alliance's two goals, same as before) for that value.
     // Default I, D, F (Shooter builds its controller with 0, 0, 0, so these start at 0)
     public static double defaultI = 0, defaultD = 0, defaultF = 0;
+    // Blue goal X/Y in shotSettings: MIRROR = mirror the red goal (x -> 144 - x)
+    static final double MIRROR = -2;
     public static double startP = -1, startI = -1, startD = -1, startF = -1, startS = -1, startV = -1;
     public static double startGoalX = -1, startGoalY = -1;
     public static double toShoot2P = -1, toShoot2I = -1, toShoot2D = -1, toShoot2F = -1, toShoot2S = -1, toShoot2V = -1;
@@ -169,7 +172,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                             robot.pose(paths.start());
                             robot.intake.setIntakePower(idleFrontPower);
                         }),
-                        shotSettings(1545, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 65, 51), // 0.44, 1580
+                        shotSettings(1545, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 65, 51, MIRROR, MIRROR), // 0.44, 1580
 
                         // Preloads: shoot all 4 from the start spot
                         shoot(),
@@ -177,7 +180,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                         // Garden (intake stays on the whole auto)
                         intakeOn(),
                         drive(paths.gardenIntake().with(Constants.foresightConfig.maxPathSpeed.at(gardenIntakeSpeed))),
-                        shotSettings(1450, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 59, toShoot2GoalY),
+                        shotSettings(1450, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 59, toShoot2GoalY, MIRROR, MIRROR),
                         drive(paths.toShoot2()),
                         turnTo(paths.toShoot2Turned()),
 
@@ -189,12 +192,12 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeG1G2G1B2()),
-                                shotSettings(1460, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 59, toShoot3GoalY), //1450
+                                shotSettings(1460, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 59, toShoot3GoalY, MIRROR, MIRROR), //1450
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1500, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 65, toShoot4G1G2G1B2GoalY),
+                                shotSettings(1500, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 65, toShoot4G1G2G1B2GoalY, MIRROR, MIRROR),
                                 drive(paths.toShoot4G1G2G1B2()),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -208,7 +211,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                 )),
                                 // G1B2: go back to the top spot to shoot, then flower 2
                                 onlyIf(() -> !hive2Good, sequential(
-                                        shotSettings(1480, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 55, return1ShootG1B2GoalY), //change to 1460
+                                        shotSettings(1480, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 55, return1ShootG1B2GoalY, MIRROR, MIRROR), //change to 1460
                                         drive(paths.return1ShootG1B2()),
                                         turnTo(paths.return1ShootG1B2Turned()),
                                         shoot(),
@@ -216,7 +219,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                                         flowerDrive(paths.flower2IntakeG1B2())
                                 )),
 
-                                shotSettings(1490, 0.52, 0.0075, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 62, toShoot5GoalY),
+                                shotSettings(1490, 0.52, 0.0075, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 62, toShoot5GoalY, MIRROR, MIRROR),
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
@@ -225,23 +228,23 @@ public abstract class AutoNoTurret extends CommandOpMode {
 
                         // ===== BAD 1: drive to the bottom spot and shoot there =====
                         onlyIf(() -> !hive1Good, sequential(
-                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00001, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 65, return1ShootB1G2B1B2GoalY),
+                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00001, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 65, return1ShootB1G2B1B2GoalY, MIRROR, MIRROR),
                                 drive(paths.return1ShootB1G2B1B2()),
                                 turnTo(paths.return1ShootB1G2B1B2Turned()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeB1G2B1B2()),
-                                shotSettings(1440, 0.64, 0.008, toShoot3I, 0.00002, toShoot3F, toShoot3S, toShoot3V, 57, toShoot3GoalY),
+                                shotSettings(1440, 0.64, 0.008, toShoot3I, 0.00002, toShoot3F, toShoot3S, toShoot3V, 57, toShoot3GoalY, MIRROR, MIRROR),
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1440, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, toShoot4B1G2B1B2GoalX, toShoot4B1G2B1B2GoalY),
+                                shotSettings(1440, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, toShoot4B1G2B1B2GoalX, toShoot4B1G2B1B2GoalY, MIRROR, MIRROR),
                                 drive(paths.toShoot4B1G2B1B2()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower2IntakeB1G2B1B2()),
-                                shotSettings(1460, 0.52, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, toShoot5GoalX, toShoot5GoalY),
+                                shotSettings(1460, 0.52, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, toShoot5GoalX, toShoot5GoalY, MIRROR, MIRROR),
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -270,8 +273,7 @@ public abstract class AutoNoTurret extends CommandOpMode {
                     telemetry.addData("goal", String.format("(%.1f, %.1f)", goal.x(), goal.y()));
                     String aimedSide = robot.shooter.getAimedGoalSide(robot.pose(), alliance);
                     telemetry.addData("aimed goal", aimedSide);
-                    telemetry.addData("turret offset (deg)",
-                            aimedSide.equals("Left") ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg);
+                    telemetry.addData("turret offset (deg)", turretOffsetDeg());
                     if (intaking)
                         robot.intake.setTransferPower(robot.intake.hasBack2() ? 0 : 1);
 
@@ -345,17 +347,24 @@ public abstract class AutoNoTurret extends CommandOpMode {
     // Sets the flywheel target and hood for the next shot; placed right before the drive to that spot
     // Uses the default gains
     CommandBuilder shotSettings(double velo, double hood) {
-        return shotSettings(velo, hood, -1, -1, -1, -1, -1, -1, -1, -1);
+        return shotSettings(velo, hood, -1, -1, -1, -1, -1, -1, -1, -1, MIRROR, MIRROR);
     }
 
     // Same, plus flywheel gains for this spot. Any gain below 0 (-1) falls back to its default
     // (needs Shooter.setGains(p, i, d, f, s, v), see STEPS.md)
-    // gx / gy = goal to aim the turret at from this spot; below 0 (-1) = Shooter's default goal for that value
+    // gx / gy = goal to aim the turret at from this spot ON RED; below 0 (-1) = Shooter's default goal for that value
+    // blueGx / blueGy = same goal ON BLUE. MIRROR = use the red one mirrored (x -> 144 - x, y stays the same);
+    // put a number there to set blue's goal yourself (-1 = Shooter's default blue goal)
     CommandBuilder shotSettings(double velo, double hood, double p, double i, double d, double f, double s, double v,
-                                double gx, double gy) {
+                                double gx, double gy, double blueGx, double blueGy) {
         return instant(() -> {
-            goalX = gx;
-            goalY = gy;
+            if (alliance == Alliance.BLUE) {
+                goalX = blueGx != MIRROR ? blueGx : (gx >= 0 ? 144 - gx : -1);
+                goalY = blueGy != MIRROR ? blueGy : gy;
+            } else {
+                goalX = gx;
+                goalY = gy;
+            }
             double useP = p >= 0 ? p : Shooter.kP;
             double useI = i >= 0 ? i : defaultI;
             double useD = d >= 0 ? d : defaultD;
@@ -378,10 +387,18 @@ public abstract class AutoNoTurret extends CommandOpMode {
     // Same as Shooter.aimTurretWithGoalOffsets, but aims at the given goal (uses only Shooter's public methods)
     void aimTurretAt(Pose goal) {
         double angle = robot.shooter.getAngleDistance(robot.pose(), goal)[0];
-        angle += robot.shooter.getAimedGoalSide(robot.pose(), alliance).equals("Left")
-                ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg;
+        angle += turretOffsetDeg();
         robot.shooter.setTurretPos(Range.clip(robot.shooter.convertAngletoPos(angle),
                 Shooter.turretLowerBound, Shooter.turretUpperBound));
+    }
+
+    // Offset for the goal being aimed at. left/rightGoalTurretOffsetDeg are named by RED's goals
+    // (red Left = upper goal, red Right = lower goal). Blue's goals are mirrored, so blue's "Left" goal
+    // is the lower one: it gets the red Right offset, and blue's "Right" (upper) gets the red Left offset.
+    double turretOffsetDeg() {
+        boolean left = robot.shooter.getAimedGoalSide(robot.pose(), alliance).equals("Left");
+        if (alliance == Alliance.BLUE) left = !left;
+        return left ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg;
     }
 
     CommandBuilder intakeOn() {
