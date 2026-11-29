@@ -7,14 +7,12 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.utils.Alliance;
 
-// Paths for AutoNoTurret, from the four .pp.json files (good1good2, good1bad2, bad1good2, bad1bad2).
-// Points are drawn for RED. For BLUE every point is mirrored across the middle of the field (x -> 144 - x, heading -> 180 - heading).
+// RED paths for AutoNoTurret, from the four .pp.json files (good1good2, good1bad2, bad1good2, bad1bad2).
+// Blue's copy is BlueTipsNoTurretPaths (every point at 144 - x, 144 - y, heading + 180).
 // Suffixes say which cases use a point/path: G1G2, G1B2, B1G2, B1B2 (good/bad hive check 1, good/bad hive check 2).
 public class TipsNoTurretPaths {
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final boolean blue;
 
     private final Pose start;
     private final Pose gardenIntake;
@@ -32,9 +30,7 @@ public class TipsNoTurretPaths {
     private final Pose toShoot5, toShoot5Control1, toShoot5Segment2Start;
     private final Pose park, parkControl1;
 
-    public TipsNoTurretPaths(Alliance alliance) {
-        blue = alliance == Alliance.BLUE;
-
+    public TipsNoTurretPaths() {
         start = p(55, 8, 180);
         gardenIntake = p(8.4964, 7, 180);
         toShoot2 = p(47, 120, 90);
@@ -70,9 +66,8 @@ public class TipsNoTurretPaths {
         parkControl1 = p(10, 42, 0);
     }
 
-    // Red point as drawn; blue = mirrored left/right
     private Pose p(double x, double y, double headingDeg) {
-        return blue ? poseFactory.of(144 - x, y, 180 - headingDeg) : poseFactory.of(x, y, headingDeg);
+        return poseFactory.of(x, y, headingDeg);
     }
 
     public Pose start() {

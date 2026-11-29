@@ -21,7 +21,7 @@ public class Intake {
     TouchSensor beamBreakball4;
 
     public static double currentLimit = 4;
-    public static double dropDownPos = 0.375;
+    public static double dropDownPos = 0.39;
     public static double dropUpPos = 0.67;
     public boolean gateOpened = false;
     public double intakePower;
