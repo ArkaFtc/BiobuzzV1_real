@@ -44,11 +44,11 @@ public class TipsNoTurretPaths {
         flower1Intake = p(47.0147, 130.0272, 90);
         flower1IntakeControl1B1G2B1B2 = p(17.9707, 68.6686, 0);
         toShoot3 = p(47, 120, 90);
-        preloadIntake = p(6, 97.5, -90);
+        preloadIntake = p(8, 97.5, -90);
         preloadIntakeControl1 = p(10.49, 111.6, 0);
         preloadIntakeControl2 = p(10.06, 121.91, 0);
-        toShoot4G1G2G1B2 = p(52.3842, 18.872, 180);
-        toShoot4G1G2G1B2Control1 = p(31.9209, 141.5, 0);
+        toShoot4G1G2G1B2 = p(52.3842, 15.872, 180);
+        toShoot4G1G2G1B2Control1 = p(56.35, 138.64, 0);
         toShoot4G1G2G1B2Control2 = p(14.4415, 18.9527, 0);
         toShoot4B1G2B1B2 = p(47, 116, 180);
         toShoot4B1G2B1B2Control1 = p(8.49, 129.43, 0);
@@ -56,21 +56,21 @@ public class TipsNoTurretPaths {
         return1ShootG1B2 = p(46.9777, 120.1721, 180);
         return1ShootG1B2Control1 = p(75.4749, 79.6057, 0);
         return1ShootG1B2Control2 = p(55.1096, 117.3515, 0);
-        return1ShootB1G2B1B2 = p(44, 19, 90);
-        return1ShootB1G2B1B2Control1 = p(68.46, 101.25, 0);
-        return1ShootB1G2B1B2Control2 = p(66.89, 49.883, 0);
+        return1ShootB1G2B1B2 = p(44, 19, 150);
+        return1ShootB1G2B1B2Control1 = p(39.32, 108.66, 0);
+        return1ShootB1G2B1B2Control2 = p(17.7, 68.41, 0);
         flower2Intake = p(12, 47, 180);
         flower2IntakeControl1G1G2 = p(34, 46, 0);
         flower2IntakeControl2G1G2 = p(27, 47, 0);
         flower2IntakeControl1G1B2B1G2B1B2 = p(24.54, 118.15, 0);
         flower2IntakeControl2G1B2B1G2B1B2 = p(50.34, 44.69, 0);
-        toShoot5 = p(44, 19, 110);
+        toShoot5 = p(44, 16, 120);
         toShoot5Control1 = p(29.13, 48.43, 0);
         toShoot5Segment2Start = p(44, 19, 127.6565);
         return2ShootB1B2 = p(47.0477, 120.0562, 90);
         return2ShootB1B2Control1 = p(80.2369, 73.9847, 0);
         return2ShootB1B2Control2 = p(53.0607, 118.474, 0);
-        park = p(10, 90, -90);
+        park = p(12, 90, -90);
         parkControl1 = p(10, 42, 0);
     }
 
