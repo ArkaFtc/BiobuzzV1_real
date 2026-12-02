@@ -10,10 +10,10 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import android.util.Size;
 
 import com.bylazar.configurables.annotations.Configurable;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.ivy.CommandBuilder;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -31,8 +31,8 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 
 import java.util.function.BooleanSupplier;
 
-// BLUE auto: copy of AutoNoTurret (red) using BlueTipsNoTurretPaths (red points at 144 - x, 144 - y, heading + 180).
-// Aims at Shooter's blue goals and checks the blue hive's tags.
+//BLUE auto: copy of RedAutoNoTurret using BlueTipsNoTurretPaths (red points rotated 180 deg).
+// Shooter velocity / hood / gains are the red ones; goal positions are 144 - red x, 144 - red y.
 // Two hive checks pick the route (same idea as "AprilTag Seen (webcam)": can we see the hive's tags, yes or no):
 //   check 1 at toShoot2 (top spot), check 2 at the next bottom spot (toShoot4 for G1, toShoot5 for B1).
 //   Tags seen = good (shoot here). No tags = bad (hive tipped, drive to the other spot and shoot there).
@@ -66,9 +66,8 @@ public class BlueAutoNoTurret extends CommandOpMode {
     public static double preloadEndSpeed = 20;
 
     // Turret angle offset (deg) added when aiming at the left / right goal (auto only)
-    // Left / right = Shooter's LeftBlueGoalPose / RightBlueGoalPose
-    public static double leftGoalTurretOffsetDeg = -4;
-    public static double rightGoalTurretOffsetDeg = 6;
+    public static double leftGoalTurretOffsetDeg = 6;
+    public static double rightGoalTurretOffsetDeg = -4;
 
     // Shooter velocity / hood for each shooting spot (set when the robot starts driving to that spot)
     public static double startVelo = 1560, startHood = 0.44;
@@ -79,6 +78,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
     public static double return1ShootG1B2Velo = 1420, return1ShootG1B2Hood = 0.58;
     public static double toShoot4B1G2B1B2Velo = 1410, toShoot4B1G2B1B2Hood = 0.64;
     public static double toShoot5Velo = 1440, toShoot5Hood = 0.54;
+    public static double return2ShootB1B2Velo = 1420, return2ShootB1B2Hood = 0.58;
 
     // Flywheel gains for each shooting spot: P, I, D, F (PIDF controller) and S, V (feedforward).
     // -1 = not set: P, S, V use Shooter.kP / kS / kV, and I, D, F use defaultI / defaultD / defaultF below.
@@ -102,6 +102,8 @@ public class BlueAutoNoTurret extends CommandOpMode {
     public static double toShoot4B1G2B1B2GoalX = -1, toShoot4B1G2B1B2GoalY = -1;
     public static double toShoot5P = -1, toShoot5I = -1, toShoot5D = -1, toShoot5F = -1, toShoot5S = -1, toShoot5V = -1;
     public static double toShoot5GoalX = -1, toShoot5GoalY = -1;
+    public static double return2ShootB1B2P = -1, return2ShootB1B2I = -1, return2ShootB1B2D = -1, return2ShootB1B2F = -1, return2ShootB1B2S = -1, return2ShootB1B2V = -1;
+    public static double return2ShootB1B2GoalX = -1, return2ShootB1B2GoalY = -1;
 
 
     // ---- Hive tip check (Logitech C270 webcam, "Webcam 1"; the SDK has a built-in C270 calibration at 640x480) ----
@@ -111,8 +113,8 @@ public class BlueAutoNoTurret extends CommandOpMode {
     public static boolean checkWholeHive = false;
     static final String WEBCAM_NAME = "Webcam 1";
     // Tag IDs per basket (same as AprilTagSeenWebcamOpMode)
-    static final int[] BLUE_UPPER_TAGS = {42, 43, 44, 45};   // Y (check 1)
-    static final int[] BLUE_LOWER_TAGS = {38, 39, 40, 41};   // X (check 2)
+    static final int[] BLUE_START_SIDE_TAGS = {42, 43, 44, 45};  // hive on the robot's starting side (check 2)
+    static final int[] BLUE_FAR_SIDE_TAGS = {38, 39, 40, 41};    // hive on the other side (check 1)
 
     final Alliance alliance = Alliance.BLUE;
     BlueTipsNoTurretPaths paths;
@@ -129,7 +131,6 @@ public class BlueAutoNoTurret extends CommandOpMode {
     // Goal for the current spot (-1 = Shooter's default goal); set by shotSettings
     double goalX = -1, goalY = -1;
 
-
     @Override
     public void init() {
         reset();
@@ -138,6 +139,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
 
         robot.pose(paths.start());
         robot.shooter.setGate(false);
+        robot.shooter.setTurretPos(Shooter.turretMidPos);
         robot.intake.setDropDown(false);
         robot.intake.setPower(0);
         robot.flowermech.setFlowerArm(false);
@@ -168,7 +170,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                             robot.pose(paths.start());
                             robot.intake.setIntakePower(idleFrontPower);
                         }),
-                        shotSettings(1560, 0.47, 0.008, -1, 0.00002, startF, startS, startV, 83, 87), // 0.44, 1580
+                        shotSettings(1540, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 85, 93), // 0.44, 1580 //68, 1560
 
                         // Preloads: shoot all 4 from the start spot
                         shoot(),
@@ -176,7 +178,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                         // Garden (intake stays on the whole auto)
                         intakeOn(),
                         drive(paths.gardenIntake().with(Constants.foresightConfig.maxPathSpeed.at(gardenIntakeSpeed))),
-                        shotSettings(1450, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 83, 51),
+                        shotSettings(1450, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 79, toShoot2GoalY),
                         drive(paths.toShoot2()),
                         turnTo(paths.toShoot2Turned()),
 
@@ -188,12 +190,12 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeG1G2G1B2()),
-                                shotSettings(1460, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 83, 51), //1450
+                                shotSettings(1450, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 79, toShoot3GoalY), //1450
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1500, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 83, 87),
+                                shotSettings(1500, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 83, toShoot4G1G2G1B2GoalY), //68
                                 drive(paths.toShoot4G1G2G1B2()),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -207,7 +209,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                 )),
                                 // G1B2: go back to the top spot to shoot, then flower 2
                                 onlyIf(() -> !hive2Good, sequential(
-                                        shotSettings(1480, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 83, 87), //change to 1460
+                                        shotSettings(1480, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 89, return1ShootG1B2GoalY), //change to 1460
                                         drive(paths.return1ShootG1B2()),
                                         turnTo(paths.return1ShootG1B2Turned()),
                                         shoot(),
@@ -215,7 +217,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                         flowerDrive(paths.flower2IntakeG1B2())
                                 )),
 
-                                shotSettings(1490, 0.52, 0.0075, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 83, 87),
+                                shotSettings(1490, 0.52, 0.0075, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 87, toShoot5GoalY), //65
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
@@ -224,23 +226,23 @@ public class BlueAutoNoTurret extends CommandOpMode {
 
                         // ===== BAD 1: drive to the bottom spot and shoot there =====
                         onlyIf(() -> !hive1Good, sequential(
-                                shotSettings(1480, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00001, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 83, 87),
+                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00001, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 84, return1ShootB1G2B1B2GoalY),
                                 drive(paths.return1ShootB1G2B1B2()),
                                 turnTo(paths.return1ShootB1G2B1B2Turned()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeB1G2B1B2()),
-                                shotSettings(1440, 0.64, 0.008, toShoot3I, 0.00002, toShoot3F, toShoot3S, toShoot3V, 87, 51),
+                                shotSettings(1440, 0.64, 0.008, toShoot3I, 0.00002, toShoot3F, toShoot3S, toShoot3V, 84, toShoot3GoalY),
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1440, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, 87, 51),
+                                shotSettings(1440, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, 84, toShoot4B1G2B1B2GoalY),
                                 drive(paths.toShoot4B1G2B1B2()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower2IntakeB1G2B1B2()),
-                                shotSettings(1460, 0.52, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, 83, 87),
+                                shotSettings(1460, 0.52, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, toShoot5GoalX, toShoot5GoalY),
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -267,9 +269,10 @@ public class BlueAutoNoTurret extends CommandOpMode {
                     aimTurretAt(goal);
                     telemetry.addData("turret angle (deg)", robot.shooter.getAngleDistance(robot.pose(), goal)[0]);
                     telemetry.addData("goal", String.format("(%.1f, %.1f)", goal.x(), goal.y()));
-                    String aimedSide = robot.shooter.getAimedGoalSide(robot.pose(), alliance);
+                    String aimedSide = robot.shooter.getAimedGoalSide(redFrame(robot.pose()), Alliance.RED);
                     telemetry.addData("aimed goal", aimedSide);
-                    telemetry.addData("turret offset (deg)", turretOffsetDeg());
+                    telemetry.addData("turret offset (deg)",
+                            aimedSide.equals("Left") ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg);
                     if (intaking)
                         robot.intake.setTransferPower(robot.intake.hasBack2() ? 0 : 1);
 
@@ -288,10 +291,10 @@ public class BlueAutoNoTurret extends CommandOpMode {
     public void init_loop() {
         robot.update();
         telemetry.addData("Camera", portal.getCameraState());
-        telemetry.addData("upper basket tags seen", anySeen(1));
-        telemetry.addData("lower basket tags seen", anySeen(2));
+        telemetry.addData("check 1 tags seen (38-41)", anySeen(1));
+        telemetry.addData("check 2 tags seen (42-45)", anySeen(2));
         telemetry.addData("pose", robot.pose());
-        telemetry.addData("turret angle (deg)", robot.shooter.getAngleDistance(robot.pose(), alliance)[0]);
+        telemetry.addData("turret angle (deg)", robot.shooter.getAngleDistance(robot.pose(), aimGoal())[0]);
         telemetry.addData("shooter target", robot.shooter.getTargetVelo());
         telemetry.addData("shooter velocity", robot.shooter.getCurrentVelocity());
         telemetry.update();
@@ -367,24 +370,29 @@ public class BlueAutoNoTurret extends CommandOpMode {
         });
     }
 
-    // Goal the turret aims at: goalX / goalY, or Shooter's default (closest) goal for any value below 0
+    // Goal the turret aims at: goalX / goalY, or the default goal for any value below 0.
+    // Default = Shooter's closest RED goal (for the pose rotated into the red frame) rotated 180 deg: 144 - x, 144 - y
     Pose aimGoal() {
-        Pose def = robot.shooter.getClosestGoal(robot.pose(), alliance);
-        return new Pose(goalX >= 0 ? goalX : def.x(), goalY >= 0 ? goalY : def.y());
+        Pose def = redGoalFor(robot.pose());
+        return new Pose(goalX >= 0 ? goalX : 144 - def.x(), goalY >= 0 ? goalY : 144 - def.y());
+    }
+
+    // Robot pose rotated 180 deg so the red goal logic can be reused for blue
+    Pose redFrame(Pose p) {
+        return new Pose(144 - p.x(), 144 - p.y(), p.heading() + Math.PI);
+    }
+
+    Pose redGoalFor(Pose p) {
+        return robot.shooter.getClosestGoal(redFrame(p), Alliance.RED);
     }
 
     // Same as Shooter.aimTurretWithGoalOffsets, but aims at the given goal (uses only Shooter's public methods)
     void aimTurretAt(Pose goal) {
         double angle = robot.shooter.getAngleDistance(robot.pose(), goal)[0];
-        angle += turretOffsetDeg();
+        angle += robot.shooter.getAimedGoalSide(redFrame(robot.pose()), Alliance.RED).equals("Left")
+                ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg;
         robot.shooter.setTurretPos(Range.clip(robot.shooter.convertAngletoPos(angle),
                 Shooter.turretLowerBound, Shooter.turretUpperBound));
-    }
-
-    // Offset for the blue goal being aimed at (Left = LeftBlueGoalPose, Right = RightBlueGoalPose)
-    double turretOffsetDeg() {
-        boolean left = robot.shooter.getAimedGoalSide(robot.pose(), alliance).equals("Left");
-        return left ? leftGoalTurretOffsetDeg : rightGoalTurretOffsetDeg;
     }
 
     CommandBuilder intakeOn() {
@@ -469,8 +477,9 @@ public class BlueAutoNoTurret extends CommandOpMode {
 
     // True if the webcam sees any of the tags for this check (1 = upper basket, 2 = lower basket)
     boolean anySeen(int check) {
-        int[] upper = BLUE_UPPER_TAGS;
-        int[] lower = BLUE_LOWER_TAGS;
+        // Blue: check 1 is on the far side from the start -> tags 38-41; check 2 is on the start side -> tags 42-45
+        int[] upper = BLUE_FAR_SIDE_TAGS;
+        int[] lower = BLUE_START_SIDE_TAGS;
         for (AprilTagDetection d : aprilTag.getDetections()) {
             // SDK 12: only a single-tag detection has an id
             if (!(d instanceof AprilTagSingleDetection)) continue;

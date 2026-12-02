@@ -8,8 +8,8 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-// BLUE paths for BlueAutoNoTurret. Every point is the red point from TipsNoTurretPaths at
-// (144 - x, 144 - y) with heading = red heading + 180. If a red point changes, update it here too.
+// BLUE paths for BlueAutoNoTurret: every point of RedTipsNoTurretPaths rotated 180 deg
+// (x -> 144 - x, y -> 144 - y, heading -> 180 + heading).
 // Suffixes say which cases use a point/path: G1G2, G1B2, B1G2, B1B2 (good/bad hive check 1, good/bad hive check 2).
 public class BlueTipsNoTurretPaths {
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -28,46 +28,51 @@ public class BlueTipsNoTurretPaths {
     private final Pose flower2IntakeControl1G1G2, flower2IntakeControl2G1G2;
     private final Pose flower2IntakeControl1G1B2B1G2B1B2, flower2IntakeControl2G1B2B1G2B1B2;
     private final Pose toShoot5, toShoot5Control1, toShoot5Segment2Start;
+    private final Pose return2ShootB1B2, return2ShootB1B2Control1, return2ShootB1B2Control2;
     private final Pose park, parkControl1;
 
     public BlueTipsNoTurretPaths() {
-        start = p(89, 136, 0);
-        gardenIntake = p(135.5036, 137, 0);
-        toShoot2 = p(97, 24, 270);
-        toShoot2Control1 = p(95.76, 129.58, 180);
-        toShoot2Control2 = p(122.3, 33.89, 180);
-        flower1Intake = p(96.9853, 13.9728, 270);
-        flower1IntakeControl1B1G2B1B2 = p(126.0293, 75.3314, 180);
-        toShoot3 = p(97, 24, 270);
-        preloadIntake = p(136, 46.5, 90);
-        preloadIntakeControl1 = p(133.51, 32.4, 180);
-        preloadIntakeControl2 = p(133.94, 22.09, 180);
-        toShoot4G1G2G1B2 = p(91.6158, 128.128, 0);
-        toShoot4G1G2G1B2Control1 = p(87.65, 5.36, 180);
-        toShoot4G1G2G1B2Control2 = p(129.5585, 125.0473, 180);
-        toShoot4B1G2B1B2 = p(97, 28, 0);
-        toShoot4B1G2B1B2Control1 = p(135.51, 14.57, 180);
-        toShoot4B1G2B1B2Control2 = p(136, 31, 180);
-        return1ShootG1B2 = p(97.0223, 23.8279, 0);
-        return1ShootG1B2Control1 = p(68.5251, 64.3943, 180);
-        return1ShootG1B2Control2 = p(88.8904, 26.6485, 180);
-        return1ShootB1G2B1B2 = p(100, 125, 330);
-        return1ShootB1G2B1B2Control1 = p(104.68, 35.34, 180);
-        return1ShootB1G2B1B2Control2 = p(126.3, 75.59, 180);
-        flower2Intake = p(132, 97, 0);
-        flower2IntakeControl1G1G2 = p(110, 98, 180);
-        flower2IntakeControl2G1G2 = p(117, 97, 180);
-        flower2IntakeControl1G1B2B1G2B1B2 = p(119.46, 25.85, 180);
-        flower2IntakeControl2G1B2B1G2B1B2 = p(93.66, 99.31, 180);
-        toShoot5 = p(100, 128, 300);
-        toShoot5Control1 = p(114.87, 95.57, 180);
-        toShoot5Segment2Start = p(100, 125, 307.6565);
-        park = p(132, 54, 90);
-        parkControl1 = p(134, 102, 180);
+        start = p(55, 8, 180);
+        gardenIntake = p(11.4964, 7, 180);
+        toShoot2 = p(47, 120, 90);
+        toShoot2Control1 = p(48.24, 14.42, 0);
+        toShoot2Control2 = p(21.7, 110.11, 0);
+        flower1Intake = p(47.0147, 130.0272, 90);
+        flower1IntakeControl1B1G2B1B2 = p(17.9707, 68.6686, 0);
+        toShoot3 = p(47, 120, 90);
+        preloadIntake = p(8, 97.5, -90);
+        preloadIntakeControl1 = p(10.49, 111.6, 0);
+        preloadIntakeControl2 = p(10.06, 121.91, 0);
+        toShoot4G1G2G1B2 = p(52.3842, 15.872, 180);
+        toShoot4G1G2G1B2Control1 = p(56.35, 138.64, 0);
+        toShoot4G1G2G1B2Control2 = p(14.4415, 18.9527, 0);
+        toShoot4B1G2B1B2 = p(47, 116, 180);
+        toShoot4B1G2B1B2Control1 = p(8.49, 129.43, 0);
+        toShoot4B1G2B1B2Control2 = p(8, 113, 0);
+        return1ShootG1B2 = p(46.9777, 120.1721, 180);
+        return1ShootG1B2Control1 = p(75.4749, 79.6057, 0);
+        return1ShootG1B2Control2 = p(55.1096, 117.3515, 0);
+        return1ShootB1G2B1B2 = p(44, 19, 150);
+        return1ShootB1G2B1B2Control1 = p(39.32, 108.66, 0);
+        return1ShootB1G2B1B2Control2 = p(17.7, 68.41, 0);
+        flower2Intake = p(12, 47, 180);
+        flower2IntakeControl1G1G2 = p(34, 46, 0);
+        flower2IntakeControl2G1G2 = p(27, 47, 0);
+        flower2IntakeControl1G1B2B1G2B1B2 = p(24.54, 118.15, 0);
+        flower2IntakeControl2G1B2B1G2B1B2 = p(50.34, 44.69, 0);
+        toShoot5 = p(44, 16, 120);
+        toShoot5Control1 = p(29.13, 48.43, 0);
+        toShoot5Segment2Start = p(44, 19, 127.6565);
+        return2ShootB1B2 = p(47.0477, 120.0562, 90);
+        return2ShootB1B2Control1 = p(80.2369, 73.9847, 0);
+        return2ShootB1B2Control2 = p(53.0607, 118.474, 0);
+        park = p(12, 90, -90);
+        parkControl1 = p(10, 42, 0);
     }
 
+    // Takes the RED point as drawn and returns the blue one
     private Pose p(double x, double y, double headingDeg) {
-        return poseFactory.of(x, y, headingDeg);
+        return poseFactory.of(144 - x, 144 - y, 180 + headingDeg);
     }
 
     public Pose start() {
@@ -174,8 +179,21 @@ public class BlueTipsNoTurretPaths {
                 .until(1, Interpolator.linear(toShoot5Segment2Start, toShoot5)));
     }
 
+    // ---- B1B2 only ----
+    public Path return2ShootB1B2() {
+        return Paths.curve(toShoot5, return2ShootB1B2Control1, return2ShootB1B2Control2, return2ShootB1B2).tangent();
+    }
+
+    public Pose return2ShootB1B2Turned() {
+        return return2ShootB1B2;
+    }
+
     // ---- park ----
     public Path parkG1G2G1B2B1G2() {
         return Paths.curve(toShoot5, parkControl1, park).reverseTangent();
+    }
+
+    public Path parkB1B2() {
+        return Paths.curve(return2ShootB1B2, parkControl1, park).reverseTangent();
     }
 }

@@ -28,6 +28,7 @@ public class Tele extends OpMode {
     public static double hoodStartPos = 0.5;
     public static double hoodIncrements = 0.02;
     public static double goalYOffsetIncrements = 1;
+    public static double goalXOffsetIncrements = 3;
     public static boolean showCurrent = false; // each current read is a separate hub call, keep off for matches
     private List<LynxModule> hubs;
     public Pose relocalizePos;
@@ -37,7 +38,7 @@ public class Tele extends OpMode {
         FlowerRelease, Got4,
         HoldBalls,
         OpenGate,
-        Shoot
+        Shoot,ShootAgain
     }
     public Tele(Alliance alliance) {
         this.alliance = alliance;
@@ -135,10 +136,16 @@ public class Tele extends OpMode {
                 .transitionTimed(0.1, States.Shoot)
                 .state(States.Shoot)
                 .onEnter(()->{
+                    robot.intake.setPower(0.8);
+                    robot.shooter.setGate(true);
+                })
+                .transitionTimed(0.3, States.ShootAgain)
+                .state(States.ShootAgain)
+                .onEnter(()->{
                     robot.intake.setPower(1);
                     robot.shooter.setGate(true);
                 })
-                .transitionTimed(0.3, States.Intake)
+                .transitionTimed(0.2, States.Intake)
 
                 .build();
     }
@@ -169,24 +176,50 @@ public class Tele extends OpMode {
         robot.follower.manual(-forward, -strafe, -turn);
         if (gamepad1.leftBumperWasPressed()) {
             robot.follower.setPose(relocalizePos);
-            Shooter.powerOffset = 0;
-            Shooter.goalYOffset = 0;
+            Shooter.goalYOffset = 1;
+            if (alliance == Alliance.BLUE) {
+                Shooter.leftGoalPowerOffset = -20;
+                Shooter.rightGoalPowerOffset = -20;
+                Shooter.leftGoalXOffset = -3;
+                Shooter.rightGoalXOffset = -3;
+            } else {
+                Shooter.leftGoalPowerOffset = -20;
+                Shooter.rightGoalPowerOffset = 0;
+                Shooter.leftGoalXOffset = 6;
+                Shooter.rightGoalXOffset = 0;
+            }
         }
 
         // Dpads nudge the lookup-table values up or down
+        double powerNudge = 0;
         if (gamepad1.dpadDownWasPressed())
-            Shooter.powerOffset -= powerOffsetIncrements;
+            powerNudge -= powerOffsetIncrements;
         if (gamepad1.dpadUpWasPressed())
-            Shooter.powerOffset += powerOffsetIncrements;
-        if (gamepad1.dpadRightWasPressed())
-            Shooter.goalYOffset += goalYOffsetIncrements;
-        if (gamepad1.dpadLeftWasPressed())
-            Shooter.goalYOffset -= goalYOffsetIncrements;
+            powerNudge += powerOffsetIncrements;
+        if (powerNudge != 0) {
+            if (robot.shooter.getAimedGoalSide(robot.follower.pose(), alliance).equals("Left"))
+                Shooter.leftGoalPowerOffset += powerNudge;
+            else
+                Shooter.rightGoalPowerOffset += powerNudge;
+        }
         if (gamepad2.dpadUpWasPressed())
             Shooter.hoodOffset += hoodIncrements;
         if (gamepad2.dpadDownWasPressed())
             Shooter.hoodOffset -= hoodIncrements;
-        // Sets shooter velocity and hood from the distance to the goal (plus the offsets above)
+        // Flip the x nudge direction depending on which half of the field (y) the robot is on,
+        // and only nudge the goal currently being aimed at (the other side keeps its offset)
+        boolean robotAbove72 = robot.follower.pose().y() > 72;
+        double xNudge = 0;
+        if (gamepad1.dpadRightWasPressed())
+            xNudge += robotAbove72 ? goalXOffsetIncrements : -goalXOffsetIncrements;
+        if (gamepad1.dpadLeftWasPressed())
+            xNudge += robotAbove72 ? -goalXOffsetIncrements : goalXOffsetIncrements;
+        if (xNudge != 0) {
+            if (robot.shooter.getAimedGoalSide(robot.follower.pose(), alliance).equals("Left"))
+                Shooter.leftGoalXOffset += xNudge;
+            else
+                Shooter.rightGoalXOffset += xNudge;
+        }
         robot.shooter.aimAtTarget(robot.follower.pose(),alliance);
         stateMachine.update();
         // Update last so this loop's drive/shooter/intake commands get written to the hardware
@@ -201,9 +234,12 @@ public class Tele extends OpMode {
         //telemetry.addData("Angle and distance", Arrays.toString(robot.shooter.getAngleDistance(robot.follower.pose(), alliance)));
         telemetry.addData("Shooter Target", robot.shooter.getTargetVelo());
         telemetry.addData("Shooter Velocity", robot.shooter.getCurrentVelocity());
-        telemetry.addData("Power Offset", Shooter.powerOffset);
+        telemetry.addData("Left Goal Power Offset", Shooter.leftGoalPowerOffset);
+        telemetry.addData("Right Goal Power Offset", Shooter.rightGoalPowerOffset);
         telemetry.addData("Hood Offset", Shooter.hoodOffset);
         telemetry.addData("Goal Y Offset", Shooter.goalYOffset);
+        telemetry.addData("Left Goal X Offset", Shooter.leftGoalXOffset);
+        telemetry.addData("Right Goal X Offset", Shooter.rightGoalXOffset);
         /*
         telemetry.addData("Has Back 2 (filtered)", robot.intake.hasBack2());
         telemetry.addData("Back 2 Raw", robot.intake.ball2());

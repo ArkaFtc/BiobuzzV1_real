@@ -33,9 +33,10 @@ public class Shooter {
     private double ticksPerDeg = 0.0029444444444444444;
     private double targetVelocity = 0.0;
     private double currentVelocity = 0.0;
-    public static double diffTurret = 0.004;
+    public static double diffTurret = 0.01; // 0.004
     // --- Flywheel PIDF coefficients ---
-    public static double kP = 0.004;
+    public static double kP = 0.006;
+    public static double kD = 0.00001;
 
     public static double kS = 0.0613641; // Static feedforward
     public static double kV = 0.00042;
@@ -48,7 +49,7 @@ public class Shooter {
     public static double hoodLowerBound = 0.09;
     public static double hoodUpperBound = 0.8;
 
-    public static double turretMidPos = 0.49;
+    public static double turretMidPos = 0.505; //0.49
     public static double turretUpperBound = 0.95;
     public static double turretLowerBound = 0.05;
 
@@ -91,10 +92,15 @@ public class Shooter {
         }
     }
 
-    public static double powerOffset = 0;
+    // Flywheel velocity added to the lookup table, one per goal; only the goal being aimed at is applied
+    public static double leftGoalPowerOffset = 0;
+    public static double rightGoalPowerOffset = 0;
     public static double hoodOffset = 0;
     // Shifts the aimed goal along y (inches), set from teleop
     public static double goalYOffset = 0;
+    // Shifts each goal along x (inches), set from teleop; only the side being aimed at gets nudged
+    public static double leftGoalXOffset = 0;
+    public static double rightGoalXOffset = 0;
 
 
     public static double upperGateOpenPos = 0.67;
@@ -120,7 +126,7 @@ public class Shooter {
 
         hood = new CachedServo(hardwareMap, "hood");
 
-        pidf = new PIDFController(kP, 0, 0, 0);
+        pidf = new PIDFController(kP, 0, kD, 0);
         feedforward = new SimpleMotorFeedforward(kS, kV);
 
         prevTargetTime = System.nanoTime();
@@ -150,8 +156,11 @@ public class Shooter {
     }
 
     public Pose getClosestGoal(Pose currPosition, Alliance alliance) {
-        Pose goal = Goal.of(alliance).closest(currPosition);
-        return new Pose(goal.x(), goal.y() + goalYOffset);
+        Goal goals = Goal.of(alliance);
+        boolean left = goals.isLeftCloser(currPosition);
+        Pose goal = left ? goals.left : goals.right;
+        double xOffset = left ? leftGoalXOffset : rightGoalXOffset;
+        return new Pose(goal.x() + xOffset, goal.y() + goalYOffset);
     }
 
     public double getLeftGoalDistance(Pose currPosition, Alliance alliance) {
@@ -189,10 +198,15 @@ public class Shooter {
 
 
     public void aimAtTarget(Pose currPosition, Alliance alliance) {
-        aimAtTarget(currPosition, getClosestGoal(currPosition, alliance));
+        double powerOffset = Goal.of(alliance).isLeftCloser(currPosition) ? leftGoalPowerOffset : rightGoalPowerOffset;
+        aimAtTarget(currPosition, getClosestGoal(currPosition, alliance), powerOffset);
     }
 
     public void aimAtTarget(Pose currPosition, Pose target) {
+        aimAtTarget(currPosition, target, 0);
+    }
+
+    private void aimAtTarget(Pose currPosition, Pose target, double powerOffset) {
         double[] angleDistance = getAngleDistance(currPosition, target);
         double angle = angleDistance[0];
         double distance = angleDistance[1];
