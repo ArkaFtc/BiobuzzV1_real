@@ -72,7 +72,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
     // Shooter velocity / hood for each shooting spot (set when the robot starts driving to that spot)
     public static double startVelo = 1560, startHood = 0.44;
     public static double toShoot2Velo = 1440, toShoot2Hood = 0.62;
-    public static double return1ShootB1G2B1B2Velo = 1470, return1ShootB1G2B1B2Hood = 0.5;
+    public static double return1ShootB1G2B1B2Velo = 1470, return1ShootB1G2B1B2Hood = 0.51;
     public static double toShoot3Velo = 1420, toShoot3Hood = 0.62;
     public static double toShoot4G1G2G1B2Velo = 1460, toShoot4G1G2G1B2Hood = 0.64;
     public static double return1ShootG1B2Velo = 1420, return1ShootG1B2Hood = 0.58;
@@ -170,7 +170,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                             robot.pose(paths.start());
                             robot.intake.setIntakePower(idleFrontPower);
                         }),
-                        shotSettings(1540, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 85, 93), // 0.44, 1580 //68, 1560
+                        shotSettings(1530, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 85, 93), // 0.44, 1580 //68, 1560
 
                         // Preloads: shoot all 4 from the start spot
                         shoot(),
@@ -209,7 +209,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                 )),
                                 // G1B2: go back to the top spot to shoot, then flower 2
                                 onlyIf(() -> !hive2Good, sequential(
-                                        shotSettings(1480, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 89, return1ShootG1B2GoalY), //change to 1460
+                                        shotSettings(1470, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 85, return1ShootG1B2GoalY), //change to 1460
                                         drive(paths.return1ShootG1B2()),
                                         turnTo(paths.return1ShootG1B2Turned()),
                                         shoot(),
@@ -226,18 +226,18 @@ public class BlueAutoNoTurret extends CommandOpMode {
 
                         // ===== BAD 1: drive to the bottom spot and shoot there =====
                         onlyIf(() -> !hive1Good, sequential(
-                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00001, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 84, return1ShootB1G2B1B2GoalY),
+                                shotSettings(return1ShootB1G2B1B2Velo, return1ShootB1G2B1B2Hood, 0.008, return1ShootB1G2B1B2I, 0.00001, return1ShootB1G2B1B2F, return1ShootB1G2B1B2S, return1ShootB1G2B1B2V, 87, return1ShootB1G2B1B2GoalY),
                                 drive(paths.return1ShootB1G2B1B2()),
                                 turnTo(paths.return1ShootB1G2B1B2Turned()),
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeB1G2B1B2()),
-                                shotSettings(1440, 0.64, 0.008, toShoot3I, 0.00002, toShoot3F, toShoot3S, toShoot3V, 84, toShoot3GoalY),
+                                shotSettings(1450, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 79, toShoot3GoalY), //1450
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1440, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, 84, toShoot4B1G2B1B2GoalY),
+                                shotSettings(1430, toShoot4B1G2B1B2Hood, 0.008, toShoot4B1G2B1B2I, 0.00001, toShoot4B1G2B1B2F, toShoot4B1G2B1B2S, toShoot4B1G2B1B2V, 82, toShoot4B1G2B1B2GoalY),
                                 drive(paths.toShoot4B1G2B1B2()),
                                 shoot(),
                                 intakeOn(),
