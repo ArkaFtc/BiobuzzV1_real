@@ -190,12 +190,12 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeG1G2G1B2()),
-                                shotSettings(1450, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 79, toShoot3GoalY), //1450
+                                shotSettings(1460, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 79, toShoot3GoalY), //1450
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1500, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 83, toShoot4G1G2G1B2GoalY), //68
+                                shotSettings(1490, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 83, toShoot4G1G2G1B2GoalY), //68
                                 drive(paths.toShoot4G1G2G1B2()),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -217,7 +217,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                         flowerDrive(paths.flower2IntakeG1B2())
                                 )),
 
-                                shotSettings(1490, 0.52, 0.0075, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 87, toShoot5GoalY), //65
+                                shotSettings(1490, 0.52, 0.007, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 87, toShoot5GoalY), //65
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
@@ -242,7 +242,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower2IntakeB1G2B1B2()),
-                                shotSettings(1460, 0.52, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, toShoot5GoalX, toShoot5GoalY),
+                                shotSettings(1450, 0.52, 0.008, toShoot5I, 0.00001, toShoot5F, toShoot5S, toShoot5V, toShoot5GoalX, toShoot5GoalY),
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
 
                                 // Hive check 2 (bottom spot, lower basket)

@@ -33,10 +33,10 @@ public class Shooter {
     private double ticksPerDeg = 0.0029444444444444444;
     private double targetVelocity = 0.0;
     private double currentVelocity = 0.0;
-    public static double diffTurret = 0.01; // 0.004
+    public static double diffTurret = -0.003; // 0.004
     // --- Flywheel PIDF coefficients ---
-    public static double kP = 0.006;
-    public static double kD = 0.00001;
+    public static double kP = 0.0046;
+    public static double kD = 0.000007;
 
     public static double kS = 0.0613641; // Static feedforward
     public static double kV = 0.00042;
@@ -49,7 +49,7 @@ public class Shooter {
     public static double hoodLowerBound = 0.09;
     public static double hoodUpperBound = 0.8;
 
-    public static double turretMidPos = 0.505; //0.49
+    public static double turretMidPos = 0.5; //0.49
     public static double turretUpperBound = 0.95;
     public static double turretLowerBound = 0.05;
 

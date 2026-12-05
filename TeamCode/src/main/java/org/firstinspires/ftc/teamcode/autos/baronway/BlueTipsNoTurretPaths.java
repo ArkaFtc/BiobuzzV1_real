@@ -55,7 +55,7 @@ public class BlueTipsNoTurretPaths {
         return1ShootB1G2B1B2 = p(44, 19, 150);
         return1ShootB1G2B1B2Control1 = p(39.32, 108.66, 0);
         return1ShootB1G2B1B2Control2 = p(17.7, 68.41, 0);
-        flower2Intake = p(12, 47, 180);
+        flower2Intake = p(13, 47, 180);
         flower2IntakeControl1G1G2 = p(34, 46, 0);
         flower2IntakeControl2G1G2 = p(27, 47, 0);
         flower2IntakeControl1G1B2B1G2B1B2 = p(24.54, 118.15, 0);

@@ -114,7 +114,7 @@ public class Tele extends OpMode {
                 })
                 .transition(() -> gamepad1.y, States.Intake)
                 .transition(() -> gamepad1.b, States.OpenGate)
-                .transitionTimed(0.4,States.HoldBalls)
+                .transitionTimed(0.35,States.HoldBalls)
                 .state(States.HoldBalls)
                 .onEnter(()->{
                     robot.flowermech.setFlowerArm(false);
@@ -136,7 +136,7 @@ public class Tele extends OpMode {
                 .transitionTimed(0.1, States.Shoot)
                 .state(States.Shoot)
                 .onEnter(()->{
-                    robot.intake.setPower(0.8);
+                    robot.intake.setPower(0.85);
                     robot.shooter.setGate(true);
                 })
                 .transitionTimed(0.3, States.ShootAgain)
@@ -203,16 +203,16 @@ public class Tele extends OpMode {
                 Shooter.rightGoalPowerOffset += powerNudge;
         }
         if (gamepad2.dpadUpWasPressed())
-            Shooter.hoodOffset += hoodIncrements;
-        if (gamepad2.dpadDownWasPressed())
             Shooter.hoodOffset -= hoodIncrements;
+        if (gamepad2.dpadDownWasPressed())
+            Shooter.hoodOffset += hoodIncrements;
         // Flip the x nudge direction depending on which half of the field (y) the robot is on,
         // and only nudge the goal currently being aimed at (the other side keeps its offset)
         boolean robotAbove72 = robot.follower.pose().y() > 72;
         double xNudge = 0;
         if (gamepad1.dpadRightWasPressed())
             xNudge += robotAbove72 ? goalXOffsetIncrements : -goalXOffsetIncrements;
-        if (gamepad1.dpadLeftWasPressed())
+        if (gamepad2.dpadLeftWasPressed())
             xNudge += robotAbove72 ? -goalXOffsetIncrements : goalXOffsetIncrements;
         if (xNudge != 0) {
             if (robot.shooter.getAimedGoalSide(robot.follower.pose(), alliance).equals("Left"))
@@ -220,6 +220,9 @@ public class Tele extends OpMode {
             else
                 Shooter.rightGoalXOffset += xNudge;
         }
+        if (gamepad2.b){
+            Shooter.hoodOffset = 0;}
+
         robot.shooter.aimAtTarget(robot.follower.pose(),alliance);
         stateMachine.update();
         // Update last so this loop's drive/shooter/intake commands get written to the hardware
