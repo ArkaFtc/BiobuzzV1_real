@@ -32,8 +32,8 @@ public class BlueTipsNoTurretPaths {
     private final Pose park, parkControl1;
 
     public BlueTipsNoTurretPaths() {
-        start = p(55, 8, 180);
-        gardenIntake = p(11.4964, 7, 180);
+        start = p(54, 8, 180);
+        gardenIntake = p(10.4964, 7, 180); // 10.4964
         toShoot2 = p(47, 120, 90);
         toShoot2Control1 = p(48.24, 14.42, 0);
         toShoot2Control2 = p(21.7, 110.11, 0);

@@ -119,7 +119,7 @@ public class Tele extends OpMode {
                 .onEnter(()->{
                     robot.flowermech.setFlowerArm(false);
                     robot.intake.setDropDown(false);
-                    robot.intake.setIntakePower(0.2);
+                    robot.intake.setIntakePower(0.4);
                     robot.intake.setTransferPower(0);
                     robot.shooter.setGate(false);
                 })
@@ -178,8 +178,9 @@ public class Tele extends OpMode {
             robot.follower.setPose(relocalizePos);
             Shooter.goalYOffset = 1;
             if (alliance == Alliance.BLUE) {
-                Shooter.leftGoalPowerOffset = -20;
-                Shooter.rightGoalPowerOffset = -20;
+                Shooter.leftGoalPowerOffset = -10;
+                Shooter.rightGoalPowerOffset = -10;
+                Shooter.hoodOffset = 0.02;
                 Shooter.leftGoalXOffset = -3;
                 Shooter.rightGoalXOffset = -3;
             } else {

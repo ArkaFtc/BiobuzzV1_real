@@ -170,7 +170,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                             robot.pose(paths.start());
                             robot.intake.setIntakePower(idleFrontPower);
                         }),
-                        shotSettings(1530, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 85, 93), // 0.44, 1580 //68, 1560
+                        shotSettings(1530, 0.43, 0.008, -1, 0.00002, startF, startS, startV, 85, 93), // 0.44, 1580 //68, 1560 // decrease?
 
                         // Preloads: shoot all 4 from the start spot
                         shoot(),
@@ -178,7 +178,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
                         // Garden (intake stays on the whole auto)
                         intakeOn(),
                         drive(paths.gardenIntake().with(Constants.foresightConfig.maxPathSpeed.at(gardenIntakeSpeed))),
-                        shotSettings(1450, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 79, toShoot2GoalY),
+                        shotSettings(1440, toShoot2Hood, 0.008, toShoot2I, 0.00001, toShoot2F, toShoot2S, toShoot2V, 79, toShoot2GoalY),
                         drive(paths.toShoot2()),
                         turnTo(paths.toShoot2Turned()),
 
@@ -190,12 +190,12 @@ public class BlueAutoNoTurret extends CommandOpMode {
                                 shoot(),
                                 intakeOn(),
                                 flowerDrive(paths.flower1IntakeG1G2G1B2()),
-                                shotSettings(1460, toShoot2Hood, 0.0078, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 79, toShoot3GoalY), //1450
+                                shotSettings(1460, toShoot2Hood, 0.0077, toShoot3I, 0.00001, toShoot3F, toShoot3S, toShoot3V, 79, toShoot3GoalY), //1450
                                 flowerReturn(paths.toShoot3(), flower1ReturnDropCompletion),
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.preloadIntake(preloadSlowFromT, preloadEndSpeed)),
-                                shotSettings(1490, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 83, toShoot4G1G2G1B2GoalY), //68
+                                shotSettings(1490, 0.56, 0.008, toShoot4G1G2G1B2I, 0.00001, toShoot4G1G2G1B2F, toShoot4G1G2G1B2S, toShoot4G1G2G1B2V, 86, toShoot4G1G2G1B2GoalY), //83
                                 drive(paths.toShoot4G1G2G1B2()),
 
                                 // Hive check 2 (bottom spot, lower basket)
@@ -203,13 +203,14 @@ public class BlueAutoNoTurret extends CommandOpMode {
 
                                 // G1G2: shoot here, then flower 2
                                 onlyIf(() -> hive2Good, sequential(
+                                        waitMs(200),
                                         shoot(),
                                         intakeOn(),
                                         flowerDrive(paths.flower2IntakeG1G2())
                                 )),
-                                // G1B2: go back to the top spot to shoot, then flower 2
+                                // G1B2: go back to the top spot to shoot, then flower 2g
                                 onlyIf(() -> !hive2Good, sequential(
-                                        shotSettings(1470, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 85, return1ShootG1B2GoalY), //change to 1460
+                                        shotSettings(1470, return1ShootG1B2Hood, 0.008, return1ShootG1B2I, 0.00001, return1ShootG1B2F, return1ShootG1B2S, return1ShootG1B2V, 86, return1ShootG1B2GoalY), //83
                                         drive(paths.return1ShootG1B2()),
                                         turnTo(paths.return1ShootG1B2Turned()),
                                         shoot(),
@@ -219,6 +220,7 @@ public class BlueAutoNoTurret extends CommandOpMode {
 
                                 shotSettings(1490, 0.52, 0.007, toShoot5I, 0.00004, toShoot5F, toShoot5S, toShoot5V, 87, toShoot5GoalY), //65
                                 flowerReturn(paths.toShoot5(), flower2ReturnDropCompletion),
+                                onlyIf(() -> hive2Good, waitMs(200)), // G1G2 only
                                 shoot(),
                                 intakeOn(),
                                 drive(paths.parkG1G2G1B2B1G2())
